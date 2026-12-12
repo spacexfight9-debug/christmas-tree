@@ -93,8 +93,12 @@
     box-shadow:0 0 12px rgba(0,220,255,.6);
   }
 
-  .addbtn{
+  .actions{
     position:fixed;right:max(3vw,18px);bottom:max(4vh,22px);
+    display:flex;align-items:center;gap:12px;z-index:7;
+    transition:opacity .28s ease;
+  }
+  .addbtn{
     display:flex;align-items:center;gap:10px;
     height:60px;padding:0 26px 0 18px;
     border:1px solid rgba(0,230,255,.65);
@@ -104,11 +108,51 @@
     font-family:"Noto Sans SC",sans-serif;
     font-size:16px;letter-spacing:.14em;
     box-shadow:0 0 18px rgba(0,220,255,.35),inset 0 0 22px rgba(0,220,255,.12);
-    cursor:pointer;z-index:7;
+    cursor:pointer;
     transition:box-shadow .2s ease,opacity .28s ease;
   }
   .addbtn:active{box-shadow:0 0 28px rgba(255,43,214,.6),inset 0 0 26px rgba(255,43,214,.2);color:#ffd9f7;border-color:rgba(255,43,214,.8);}
   .addbtn svg{width:24px;height:24px;flex:none;}
+
+  .gbtn{
+    display:flex;align-items:center;justify-content:center;
+    width:60px;height:60px;flex:none;
+    border:1px solid rgba(0,230,255,.45);border-radius:6px;
+    background:linear-gradient(180deg,rgba(8,20,34,.85),rgba(12,8,28,.85));
+    color:rgba(157,244,255,.85);cursor:pointer;
+    box-shadow:0 0 14px rgba(0,220,255,.22);
+    transition:box-shadow .2s ease,color .2s ease,border-color .2s ease;
+  }
+  .gbtn svg{width:26px;height:26px;}
+  .gbtn.on{
+    color:#ffd9f7;border-color:rgba(255,43,214,.85);
+    box-shadow:0 0 26px rgba(255,43,214,.55),inset 0 0 18px rgba(255,43,214,.18);
+  }
+  .gbtn.on svg{animation:gpulse 1.6s ease-in-out infinite;}
+  @keyframes gpulse{50%{opacity:.55;}}
+
+  /* 手势预览小窗 */
+  .cam{
+    position:fixed;left:max(3vw,18px);bottom:max(6vh,52px);
+    width:132px;height:99px;z-index:7;
+    border:1px solid rgba(0,230,255,.6);border-radius:4px;
+    overflow:hidden;
+    box-shadow:0 0 22px rgba(0,200,255,.35);
+    opacity:0;transform:translateY(8px);pointer-events:none;
+    transition:opacity .3s ease,transform .3s ease;
+  }
+  .cam.on{opacity:1;transform:none;}
+  .cam canvas{display:block;width:100%;height:100%;}
+
+  .toast{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);
+    padding:14px 22px;border:1px solid rgba(0,230,255,.5);
+    background:rgba(6,10,22,.92);color:#cdf6ff;
+    font-family:"Noto Sans SC",sans-serif;font-size:14px;letter-spacing:.1em;
+    box-shadow:0 0 30px rgba(0,200,255,.35);
+    opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:20;
+  }
+  .toast.on{opacity:1;}
 
   .tip{
     position:fixed;left:0;right:0;bottom:max(3.4vh,20px);
@@ -150,10 +194,13 @@
     pointer-events:none;z-index:2;
     transition:opacity .28s ease;
   }
-  body.big .hud,body.big .tip,body.big .addbtn,body.big .badge{opacity:0;pointer-events:none;}
+  body.big .hud,body.big .tip,body.big .actions,body.big .badge,body.big .cam{opacity:0;pointer-events:none;}
 
   @media (max-width:560px){
     .addbtn{height:54px;padding:0 20px 0 14px;font-size:14px;gap:8px;}
+    .gbtn{width:54px;height:54px;}
+    .cam{width:110px;height:82px;}
+    .actions{gap:8px;}
     .tip{font-size:10px;top:150px;bottom:auto;}
     .bless{bottom:auto;top:198px;font-size:13px;letter-spacing:.16em;padding:0 12vw;}
     .badge{bottom:max(2.2vh,10px);font-size:9px;}
@@ -175,6 +222,15 @@
   <p class="sub">2 0 2 6 &nbsp;/&nbsp; N E O N &nbsp; N I G H T</p>
 </div>
 
+<div class="actions">
+<button class="gbtn" id="gbtn" type="button" aria-label="隔空手势">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 11V6.6a1.6 1.6 0 0 1 3.2 0V11"></path>
+    <path d="M10.2 10.4V5.4a1.6 1.6 0 0 1 3.2 0v5"></path>
+    <path d="M13.4 10.6V6.6a1.6 1.6 0 0 1 3.2 0V13"></path>
+    <path d="M16.6 12.4v-1a1.5 1.5 0 0 1 3 0v4.2c0 3.6-2.6 6.4-6.2 6.4h-1.6c-2 0-3.4-.8-4.6-2.4L4.6 15c-.6-.9-.2-2 .7-2.5.8-.5 1.8-.3 2.4.5l.9 1.2"></path>
+  </svg>
+</button>
 <button class="addbtn" id="addbtn" type="button">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="4.5" width="18" height="15" rx="1.5"></rect>
@@ -183,6 +239,9 @@
   </svg>
   <span>加照片</span>
 </button>
+</div>
+<div class="cam" id="cam"><canvas id="camc" width="132" height="99"></canvas></div>
+<div class="toast" id="toast"></div>
 <input id="file" type="file" accept="image/*" multiple style="display:none">
 
 <div class="bless" id="bless"><span id="blessTxt"></span><i></i></div>
@@ -1063,6 +1122,159 @@
   }, { passive: true });
 
   cvs.addEventListener('touchend', function () { pinchStart = 0; }, { passive: true });
+
+
+  /* ---------- 隔空手势（摄像头动作识别） ---------- */
+  var GW = 96, GH = 72;
+  var gCanvas = document.getElementById('camc');
+  var gctx = gCanvas.getContext('2d');
+  var gVideo = document.createElement('video');
+  gVideo.setAttribute('playsinline', '');
+  gVideo.muted = true;
+  var gWork = document.createElement('canvas');
+  gWork.width = GW; gWork.height = GH;
+  var gwctx = gWork.getContext('2d', { willReadFrequently: true });
+
+  var G = {
+    on: false, stream: null, timer: 0,
+    prevGray: null, gx: GW / 2, gy: GH / 2, ar: 0,
+    sx: 0, sy: 0, ready: false, idle: 0
+  };
+
+  function toast(msg, ms) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('on');
+    clearTimeout(t._t);
+    t._t = setTimeout(function () { t.classList.remove('on'); }, ms || 2600);
+  }
+
+  function startGesture() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('这个浏览器用不了摄像头');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 } },
+      audio: false
+    }).then(function (st) {
+      G.stream = st;
+      G.on = true;
+      G.prevGray = null;
+      gVideo.srcObject = st;
+      var p = gVideo.play();
+      if (p && p.catch) p.catch(function () {});
+      document.getElementById('gbtn').classList.add('on');
+      document.getElementById('cam').classList.add('on');
+      document.getElementById('tip').textContent = '隔空控树：左右挥手旋转 · 上下移动俯仰 · 手掌靠近放大';
+      G.timer = setInterval(gStep, 62);
+      toast('手势已开启，对着镜头挥手试试', 2800);
+    }).catch(function () {
+      toast('没有拿到摄像头权限，请在地址栏允许摄像头后重试', 3400);
+    });
+  }
+
+  function stopGesture() {
+    G.on = false;
+    clearInterval(G.timer);
+    if (G.stream) {
+      G.stream.getTracks().forEach(function (t) { t.stop(); });
+      G.stream = null;
+    }
+    gVideo.srcObject = null;
+    document.getElementById('gbtn').classList.remove('on');
+    document.getElementById('cam').classList.remove('on');
+    document.getElementById('tip').textContent = '单指拖动旋转 · 双指缩放 · 点照片看大图';
+  }
+
+  function gStep() {
+    if (!G.on || !gVideo.videoWidth) return;
+    gwctx.drawImage(gVideo, 0, 0, GW, GH);
+    var img = gwctx.getImageData(0, 0, GW, GH);
+    var d = img.data;
+    var gray = new Uint8Array(GW * GH);
+    for (var i = 0, j = 0; i < d.length; i += 4, j++) {
+      gray[j] = (d[i] * 77 + d[i + 1] * 151 + d[i + 2] * 28) >> 8;
+    }
+
+    // 预览：镜像视频 + 网格
+    gctx.save();
+    gctx.translate(gCanvas.width, 0);
+    gctx.scale(-1, 1);
+    gctx.drawImage(gVideo, 0, 0, gCanvas.width, gCanvas.height);
+    gctx.restore();
+    gctx.strokeStyle = 'rgba(0,240,255,0.18)';
+    gctx.lineWidth = 1;
+    for (var gg = 1; gg < 4; gg++) {
+      gctx.beginPath();
+      gctx.moveTo(gCanvas.width * gg / 4, 0);
+      gctx.lineTo(gCanvas.width * gg / 4, gCanvas.height);
+      gctx.moveTo(0, gCanvas.height * gg / 4);
+      gctx.lineTo(gCanvas.width, gCanvas.height * gg / 4);
+      gctx.stroke();
+    }
+
+    if (G.prevGray) {
+      var sumX = 0, sumW = 0, sumY = 0, cnt = 0;
+      for (var y = 0; y < GH; y += 2) {
+        for (var x = 0; x < GW; x += 2) {
+          var k = y * GW + x;
+          var diff = gray[k] - G.prevGray[k];
+          var adiff = diff < 0 ? -diff : diff;
+          if (adiff > 20) {
+            sumX += x * adiff; sumY += y * adiff; sumW += adiff; cnt++;
+          }
+        }
+      }
+      if (sumW > 3000 && cnt > 12) {
+        var cx = sumX / sumW;
+        var cy = sumY / sumW;
+        var dx = (G.gx - cx) * -1;   // 镜像：手势向右，画面中向左
+        var dy = cy - G.gy;
+
+        G.sx = G.sx * 0.55 + dx * 0.45;
+        G.sy = G.sy * 0.55 + dy * 0.45;
+        G.gx = cx; G.gy = cy;
+        G.ar = G.ar * 0.9 + (cnt / (GW * GH / 4)) * 0.1;
+
+        if (Math.abs(G.sx) > 0.55) view.rot += G.sx * 0.028;
+        if (Math.abs(G.sy) > 0.55) {
+          view.targetTilt = Math.max(-110, Math.min(110, view.targetTilt + G.sy * 1.6));
+        }
+        G.idle = 0;
+      } else {
+        G.sx *= 0.8; G.sy *= 0.8;
+        G.idle++;
+      }
+
+      // 手掌靠近（运动面积大）缓慢放大
+      if (G.ar > 0.30) zoomTarget = Math.min(1.8, zoomTarget + 0.0035);
+      else if (G.ar < 0.06 && G.idle > 25) zoomTarget = Math.max(1, zoomTarget - 0.0015);
+
+      // 预览上的追踪圈
+      gctx.save();
+      gctx.globalCompositeOperation = 'lighter';
+      gctx.strokeStyle = 'rgba(0,245,255,0.85)';
+      gctx.lineWidth = 1.6;
+      var px = gCanvas.width - (G.gx / GW) * gCanvas.width;
+      var py = (G.gy / GH) * gCanvas.height;
+      gctx.beginPath();
+      gctx.arc(px, py, 12, 0, Math.PI * 2);
+      gctx.stroke();
+      gctx.restore();
+    }
+    G.prevGray = gray;
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && G.on) stopGesture();
+  });
+
+  document.getElementById('gbtn').addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    if (G.on) { stopGesture(); toast('手势已关闭', 1500); }
+    else startGesture();
+  });
 
   /* ---------- 照片入口 ---------- */
   var fileInput = document.getElementById('file');
